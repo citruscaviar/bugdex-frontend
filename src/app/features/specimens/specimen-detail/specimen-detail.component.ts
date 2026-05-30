@@ -78,14 +78,14 @@ interface WikiSummary {
           }
           @if (s.diet) {
             <div class="stat-card">
-              <span class="stat-icon">🍃</span>
+              <span class="stat-icon">🍽️</span>
               <span class="stat-label">Diet</span>
               <span class="stat-value">{{ s.diet }}</span>
             </div>
           }
           @if (s.region) {
             <div class="stat-card">
-              <span class="stat-icon">📍</span>
+              <span class="stat-icon">🗺️</span>
               <span class="stat-label">Region</span>
               <span class="stat-value">{{ s.region }}</span>
             </div>
