@@ -28,6 +28,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'specimens/:id',
+    loadComponent: () =>
+      import('./features/specimens/specimen-detail/specimen-detail.component').then(
+        (m) => m.SpecimenDetailComponent
+      ),
+  },
+  {
     path: 'query',
     loadComponent: () =>
       import('./features/query/query-page/query-page.component').then(

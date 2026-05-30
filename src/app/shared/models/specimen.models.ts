@@ -1,8 +1,8 @@
-/** Matches the backend Category enum */
-export type Category = 'insect' | 'arachnid' | 'myriapod' | 'other';
-
 /** Matches the backend DangerLevel enum */
-export type DangerLevel = 'harmless' | 'mild' | 'dangerous' | 'unknown';
+export type DangerLevel = 'harmless' | 'mildly-dangerous' | 'dangerous' | 'unknown';
+
+/** Matches the backend Category enum */
+export type Category = 'insect' | 'arachnid' | 'myriapod';
 
 /** Response body for a specimen — mirrors SpecimenResponse from the API */
 export interface Specimen {

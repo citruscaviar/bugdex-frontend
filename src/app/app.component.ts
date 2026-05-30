@@ -32,13 +32,15 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   `,
   styles: [`
     .app-header {
-      background: white;
-      border-bottom: 1px solid var(--color-border);
-      padding: 0.75rem 0;
+      background: rgba(10, 20, 13, 0.65);
+      backdrop-filter: blur(20px) saturate(1.8);
+      -webkit-backdrop-filter: blur(20px) saturate(1.8);
+      border-bottom: 1px solid rgba(110, 231, 183, 0.15);
+      padding: 0.85rem 0;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
     }
 
     .header-inner {
@@ -48,34 +50,39 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
     }
 
     .logo {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       text-decoration: none;
-      color: var(--color-text);
+      color: var(--color-primary);
+      letter-spacing: -0.01em;
+      text-shadow: 0 0 18px rgba(74, 222, 128, 0.4);
     }
 
     .nav-links {
       display: flex;
-      gap: 1.5rem;
+      gap: 0.25rem;
     }
 
     .nav-links a {
       text-decoration: none;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 500;
       color: var(--color-text-muted);
-      padding: 0.25rem 0;
-      border-bottom: 2px solid transparent;
-      transition: color 0.2s, border-color 0.2s;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: color 0.2s, background 0.2s, border-color 0.2s;
     }
 
     .nav-links a:hover {
       color: var(--color-text);
+      background: rgba(110, 231, 183, 0.08);
     }
 
     .nav-links a.active {
       color: var(--color-primary);
-      border-bottom-color: var(--color-primary);
+      background: rgba(74, 222, 128, 0.1);
+      border-color: rgba(74, 222, 128, 0.2);
     }
 
     .main-content {

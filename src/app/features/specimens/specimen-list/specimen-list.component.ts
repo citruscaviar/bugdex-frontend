@@ -40,22 +40,28 @@ import { Specimen } from '../../../shared/models/specimen.models';
 
       <div class="specimen-grid">
         @for (specimen of specimens(); track specimen.id) {
-          <div class="card specimen-card">
-            <div class="card-header">
+          <a
+            class="specimen-card"
+            [routerLink]="['/specimens', specimen.id]"
+            [attr.aria-label]="'View details for ' + specimen.common_name"
+          >
+            <div class="card-body">
+              <img
+                class="category-icon-img"
+                [src]="'/icons/' + specimen.category + '.svg'"
+                [alt]="specimen.category"
+              />
               <h3>{{ specimen.common_name }}</h3>
-              <span class="badge badge-{{ specimen.category }}">{{ specimen.category }}</span>
-            </div>
-            @if (specimen.scientific_name) {
-              <p class="scientific-name">{{ specimen.scientific_name }}</p>
-            }
-            <p class="description">{{ specimen.description }}</p>
-            <div class="card-meta">
-              <span class="badge badge-{{ specimen.danger_level }}">{{ specimen.danger_level }}</span>
-              @if (specimen.region) {
-                <span class="meta-item">📍 {{ specimen.region }}</span>
+              @if (specimen.scientific_name) {
+                <p class="scientific-name">{{ specimen.scientific_name }}</p>
               }
+              <div class="card-badges">
+                <span class="badge badge-{{ specimen.category }}">{{ specimen.category }}</span>
+                <span class="badge badge-{{ specimen.danger_level }}">{{ specimen.danger_level }}</span>
+              </div>
             </div>
-          </div>
+            <span class="card-hint">view details →</span>
+          </a>
         }
       </div>
 
@@ -92,51 +98,83 @@ import { Specimen } from '../../../shared/models/specimen.models';
 
     .specimen-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 1rem;
     }
 
+    /* ── Card ── */
     .specimen-card {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+      padding: 1.5rem 1.25rem 1rem;
+      height: 220px;
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.07) 0%, transparent 35%),
+        radial-gradient(circle at 50% 0%, rgba(80, 200, 120, 0.20) 0%, rgba(10, 22, 14, 0.84) 70%);
+      border-top: 1px solid rgba(167, 243, 208, 0.42);
+      border-right: 1px solid rgba(110, 231, 183, 0.14);
+      border-bottom: 1px solid rgba(110, 231, 183, 0.10);
+      border-left: 1px solid rgba(110, 231, 183, 0.14);
+      box-shadow: 0 6px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.07);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-top-color 0.2s ease;
     }
 
-    .card-header {
+    .specimen-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 0 0 1px rgba(167, 243, 208, 0.5),
+        0 16px 40px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.12);
+      border-top-color: rgba(167, 243, 208, 0.65);
+    }
+
+    .card-body {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      flex: 1;
     }
 
-    .card-header h3 {
+    .category-icon-img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+    }
+
+    .specimen-card h3 {
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--color-text);
+      margin: 0;
     }
 
     .scientific-name {
       font-style: italic;
-      font-size: 0.8rem;
-      color: var(--color-text-muted);
-    }
-
-    .description {
-      font-size: 0.85rem;
-      color: var(--color-text);
-      line-height: 1.5;
-    }
-
-    .card-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-top: auto;
-      padding-top: 0.5rem;
-      border-top: 1px solid var(--color-border);
-    }
-
-    .meta-item {
       font-size: 0.75rem;
       color: var(--color-text-muted);
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.2rem;
+    }
+
+    .card-hint {
+      font-size: 0.65rem;
+      color: var(--color-text-muted);
+      opacity: 0.5;
+      margin-top: auto;
+      padding-top: 0.5rem;
     }
 
     .loading-state,
@@ -204,4 +242,3 @@ export class SpecimenListComponent implements OnInit {
     });
   }
 }
-

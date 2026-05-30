@@ -152,8 +152,8 @@ export class SpecimenAddComponent {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
-  readonly categories: Category[] = ['insect', 'arachnid', 'myriapod', 'other'];
-  readonly dangerLevels: DangerLevel[] = ['harmless', 'mild', 'dangerous', 'unknown'];
+  readonly categories: Category[] = ['insect', 'arachnid', 'myriapod'];
+  readonly dangerLevels: DangerLevel[] = ['harmless', 'mildly-dangerous', 'dangerous', 'unknown'];
 
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
