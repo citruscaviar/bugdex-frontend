@@ -12,7 +12,7 @@ import { QueryResponse } from '../../../shared/models/specimen.models';
   template: `
     <div class="page-header">
       <h1>Ask BugDex 🔍</h1>
-      <p class="subtitle">Ask a question about the insects in the database.</p>
+      <p class="subtitle">Ask anything about insects, arachnids, and myriapods</p>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="card query-form">

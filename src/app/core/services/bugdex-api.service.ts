@@ -25,11 +25,15 @@ export class BugdexApiService {
 
   // ── Specimens ──────────────────────────────────────────────
 
-  /** List specimens with optional pagination. */
-  listSpecimens(skip = 0, limit = 20): Observable<SpecimenList> {
-    const params = new HttpParams()
+  /** List specimens with optional pagination and search. */
+  listSpecimens(skip = 0, limit = 20, search = ''): Observable<SpecimenList> {
+    let params = new HttpParams()
       .set('skip', skip.toString())
       .set('limit', limit.toString());
+
+    if (search.trim()) {
+      params = params.set('search', search.trim());
+    }
 
     return this.http.get<SpecimenList>(`${this.base}/specimens`, { params });
   }

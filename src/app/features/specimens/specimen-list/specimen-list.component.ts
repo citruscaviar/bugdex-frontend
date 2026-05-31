@@ -1,6 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 import { BugdexApiService } from '../../../core/services/bugdex-api.service';
 import { Specimen } from '../../../shared/models/specimen.models';
@@ -18,6 +20,18 @@ import { Specimen } from '../../../shared/models/specimen.models';
       </div>
     </div>
 
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Search specimens..."
+        [value]="search()"
+        (input)="onSearchInput($event)"
+        aria-label="Search specimens"
+      />
+    </div>
+
     @if (loading()) {
       <div class="loading-state">Loading specimens...</div>
     }
@@ -32,7 +46,11 @@ import { Specimen } from '../../../shared/models/specimen.models';
     @if (!loading() && !error()) {
       <p class="total-count">{{ total() }} specimen{{ total() === 1 ? '' : 's' }} in database</p>
 
-      @if (specimens().length === 0) {
+      @if (specimens().length === 0 && search().trim()) {
+        <div class="empty-state card">
+          <p>No specimens found for "<strong>{{ search() }}</strong>"</p>
+        </div>
+      } @else if (specimens().length === 0) {
         <div class="empty-state card">
           <p>No specimens yet. Add your first one!</p>
         </div>
@@ -194,21 +212,98 @@ import { Specimen } from '../../../shared/models/specimen.models';
       text-align: center;
       margin-top: 1.5rem;
     }
+
+    /* ── Search ── */
+    .search-wrapper {
+      position: relative;
+      max-width: 500px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.65rem 1rem 0.65rem 2.5rem;
+      border-radius: 10px;
+      border: 1px solid rgba(110, 231, 183, 0.22);
+      background: rgba(10, 22, 14, 0.75);
+      color: var(--color-text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      box-sizing: border-box;
+    }
+
+    .search-input::placeholder {
+      color: var(--color-text-muted);
+      opacity: 0.6;
+    }
+
+    .search-input:focus {
+      border-color: rgba(74, 222, 128, 0.5);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.1);
+    }
   `],
 })
-export class SpecimenListComponent implements OnInit {
+export class SpecimenListComponent implements OnInit, OnDestroy {
   private readonly api = inject(BugdexApiService);
 
   readonly specimens = signal<Specimen[]>([]);
   readonly total = signal(0);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly search = signal('');
 
   private skip = 0;
   private readonly limit = 20;
+  private readonly searchSubject = new Subject<string>();
+  private readonly searchSub: Subscription;
+
+  constructor() {
+    this.searchSub = this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap((term) => {
+        this.skip = 0;
+        this.loading.set(true);
+        this.error.set(null);
+        return this.api.listSpecimens(0, this.limit, term);
+      })
+    ).subscribe({
+      next: (res) => {
+        this.specimens.set(res.items);
+        this.total.set(res.total);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.message);
+        this.loading.set(false);
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.loadSpecimens();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSub.unsubscribe();
+  }
+
+  onSearchInput(event: Event): void {
+    const term = (event.target as HTMLInputElement).value;
+    this.search.set(term);
+    this.searchSubject.next(term);
   }
 
   loadSpecimens(): void {
@@ -216,7 +311,7 @@ export class SpecimenListComponent implements OnInit {
     this.error.set(null);
     this.skip = 0;
 
-    this.api.listSpecimens(this.skip, this.limit).subscribe({
+    this.api.listSpecimens(this.skip, this.limit, this.search()).subscribe({
       next: (res) => {
         this.specimens.set(res.items);
         this.total.set(res.total);
@@ -231,7 +326,7 @@ export class SpecimenListComponent implements OnInit {
 
   loadMore(): void {
     this.skip += this.limit;
-    this.api.listSpecimens(this.skip, this.limit).subscribe({
+    this.api.listSpecimens(this.skip, this.limit, this.search()).subscribe({
       next: (res) => {
         this.specimens.update((current) => [...current, ...res.items]);
         this.total.set(res.total);
